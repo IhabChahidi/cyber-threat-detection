@@ -1,0 +1,12 @@
+# For parsing Windows Event Logs (.evtx)
+python-evtx
+
+# For parsing general log formats (might be used for syslog, ssh)
+# ply
+pyparsing
+
+# For collecting process information (will be simulated)
+psutil
+
+# For ECS schema, if a library is found, otherwise custom implementation
+elastic-ecs-py

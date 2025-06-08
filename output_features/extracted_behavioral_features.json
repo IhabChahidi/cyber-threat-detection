@@ -1,0 +1,183 @@
+{
+  "login_logout_patterns": [
+    {
+      "timestamp": "2023-10-28T10:00:00Z",
+      "user": "alice",
+      "host": "desktop-alice",
+      "source_ip": "192.168.1.101",
+      "action_type": "login",
+      "login_type": "remote_interactive_or_network",
+      "outcome": "success",
+      "provider": "windows_event_log",
+      "original_message": "Successful login for user alice from 192.168.1.101"
+    },
+    {
+      "timestamp": "2023-10-28T10:00:05Z",
+      "user": "bob",
+      "host": "server-main",
+      "source_ip": "10.0.0.5",
+      "action_type": "login",
+      "login_type": "remote",
+      "outcome": "success",
+      "provider": "ssh_log",
+      "original_message": "Accepted publickey for bob from 10.0.0.5 port 12345 ssh2"
+    },
+    {
+      "timestamp": "2023-10-28T10:00:30Z",
+      "user": "admin_local",
+      "host": "server-important",
+      "source_ip": null,
+      "action_type": "login",
+      "login_type": "local_or_service_or_batch",
+      "outcome": "success",
+      "provider": "windows_event_log",
+      "original_message": "Successful login for user admin_local"
+    },
+    {
+      "timestamp": "2023-10-28T10:00:35Z",
+      "user": "svc_account",
+      "host": "server-important",
+      "source_ip": "127.0.0.1",
+      "action_type": "login",
+      "login_type": "local_or_service_or_batch",
+      "outcome": "success",
+      "provider": "windows_event_log",
+      "original_message": "Successful login for user svc_account from 127.0.0.1"
+    },
+    {
+      "timestamp": "2023-10-28T10:01:00Z",
+      "user": "mallory",
+      "host": "desktop-alice",
+      "source_ip": "192.168.1.102",
+      "action_type": "login",
+      "login_type": "remote_interactive_or_network",
+      "outcome": "failure",
+      "provider": "windows_event_log",
+      "original_message": "Failed login for user mallory"
+    },
+    {
+      "timestamp": "2023-10-28T11:00:00Z",
+      "user": "alice",
+      "host": "desktop-alice",
+      "source_ip": null,
+      "action_type": "logout",
+      "login_type": null,
+      "outcome": "success",
+      "provider": "windows_event_log",
+      "original_message": "User alice logged out"
+    }
+  ],
+  "command_executions": [
+    {
+      "timestamp": "2023-10-28T10:02:00Z",
+      "user": "alice",
+      "host": "desktop-alice",
+      "process_name": "powershell.exe",
+      "command_line": "powershell.exe -enc VwByAGkAdABlAC0ASABvAHMAdAAgACcASABlAGwAbABvACc=",
+      "pid": 1234,
+      "parent_pid": 567,
+      "provider": "sysmon",
+      "original_message": "powershell.exe started"
+    },
+    {
+      "timestamp": "2023-10-28T10:02:05Z",
+      "user": "alice",
+      "host": "desktop-alice",
+      "process_name": "whoami.exe",
+      "command_line": "whoami.exe",
+      "pid": 7890,
+      "parent_pid": 1234,
+      "provider": "sysmon",
+      "original_message": "whoami.exe started"
+    },
+    {
+      "timestamp": "2023-10-28T10:03:00Z",
+      "user": "alice",
+      "host": "desktop-alice",
+      "process_name": "net.exe",
+      "command_line": "net use \\\\fileserver\\share /user:domain\\bob password123",
+      "pid": 1238,
+      "parent_pid": 1234,
+      "provider": "sysmon",
+      "original_message": "net.exe started to map network drive"
+    }
+  ],
+  "file_activities": [
+    {
+      "timestamp": "2023-10-28T10:05:00Z",
+      "user": "alice",
+      "host": "desktop-alice",
+      "file_path": "C:\\Users\\alice\\documents\\secret.docx",
+      "file_name": "secret.docx",
+      "action": "file_access",
+      "process_name": "explorer.exe",
+      "provider": "file_monitor",
+      "original_message": "explorer.exe accessed secret.docx"
+    },
+    {
+      "timestamp": "2023-10-28T10:06:00Z",
+      "user": "alice",
+      "host": "desktop-alice",
+      "file_path": "C:\\windows\\temp\\evil.exe",
+      "file_name": "evil.exe",
+      "action": "file_creation",
+      "process_name": "powershell.exe",
+      "provider": "file_monitor",
+      "original_message": "powershell.exe created evil.exe"
+    }
+  ],
+  "process_relationships": [
+    {
+      "timestamp": "2023-10-28T10:02:00Z",
+      "host": "desktop-alice",
+      "child_pid": 1234,
+      "child_name": "powershell.exe",
+      "child_command_line": "powershell.exe -enc VwByAGkAdABlAC0ASABvAHMAdAAgACcASABlAGwAbABvACc=",
+      "parent_pid": 567,
+      "provider": "sysmon"
+    },
+    {
+      "timestamp": "2023-10-28T10:02:05Z",
+      "host": "desktop-alice",
+      "child_pid": 7890,
+      "child_name": "whoami.exe",
+      "child_command_line": "whoami.exe",
+      "parent_pid": 1234,
+      "provider": "sysmon"
+    },
+    {
+      "timestamp": "2023-10-28T10:03:00Z",
+      "host": "desktop-alice",
+      "child_pid": 1238,
+      "child_name": "net.exe",
+      "child_command_line": "net use \\\\fileserver\\share /user:domain\\bob password123",
+      "parent_pid": 1234,
+      "provider": "sysmon"
+    }
+  ],
+  "lateral_movement_indicators": [
+    {
+      "timestamp": "2023-10-28T10:03:00Z",
+      "indicator_type": "remote_admin_tool_usage",
+      "user": "alice",
+      "host": "desktop-alice",
+      "process_name": "net.exe",
+      "command_line": "net use \\\\fileserver\\share /user:domain\\bob password123",
+      "matched_keyword": "net use \\\\",
+      "provider": "sysmon",
+      "original_message": "net.exe started to map network drive"
+    },
+    {
+      "timestamp": "2023-10-28T10:07:00Z",
+      "indicator_type": "external_network_connection",
+      "user": "alice",
+      "host": "desktop-alice",
+      "source_ip": "192.168.1.101",
+      "destination_ip": "1.2.3.4",
+      "destination_port": 443,
+      "protocol": null,
+      "provider": "firewall",
+      "original_message": "Network connection from desktop-alice to 1.2.3.4:443"
+    }
+  ]
+}

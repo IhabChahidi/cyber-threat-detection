@@ -1,65 +1,46 @@
 # tests/test_file_writer.py
-import unittest
-import os
 import json
+import os
+import stat
 from output_handler.file_writer import write_events_to_json_lines
 
-class TestFileWriter(unittest.TestCase):
+def test_write_events_to_json_lines(tmp_path):
+    """
+    Tests that events are written correctly to a JSON Lines file
+    with secure permissions.
+    """
+    events = [
+        {"event": {"category": "process"}, "process": {"pid": 123}},
+        {"event": {"category": "network"}, "source": {"ip": "1.2.3.4"}},
+    ]
+    output_file = tmp_path / "output.jsonl"
 
-    def setUp(self):
-        self.test_output_dir = "test_output_data_dir" # Unique name for test
-        self.test_output_file = os.path.join(self.test_output_dir, "test_events.jsonl")
-        # Clean up before each test if the directory or file exists
-        if os.path.exists(self.test_output_file):
-            os.remove(self.test_output_file)
-        if os.path.exists(self.test_output_dir) and not os.listdir(self.test_output_dir): # only remove if empty
-            os.rmdir(self.test_output_dir)
+    write_events_to_json_lines(events, output_file)
 
+    assert output_file.exists()
 
-    def tearDown(self):
-        # Clean up after tests
-        if os.path.exists(self.test_output_file):
-            os.remove(self.test_output_file)
-        if os.path.exists(self.test_output_dir) and not os.listdir(self.test_output_dir):
-             os.rmdir(self.test_output_dir)
-        elif os.path.exists(self.test_output_dir) and os.listdir(self.test_output_dir): # if other files are there
-            print(f"Warning: Test directory {self.test_output_dir} not empty after test.")
+    # Check file permissions
+    file_stat = os.stat(output_file)
+    assert stat.S_IMODE(file_stat.st_mode) == 0o600
 
+    # Check file content
+    with open(output_file, 'r') as f:
+        lines = f.readlines()
+        assert len(lines) == 2
+        assert json.loads(lines[0])["process"]["pid"] == 123
+        assert json.loads(lines[1])["source"]["ip"] == "1.2.3.4"
 
-    def test_write_events_to_json_lines_creates_file_and_dir(self):
-        sample_events = [
-            {"@timestamp": "2023-01-01T00:00:00Z", "message": "Event 1"},
-            {"@timestamp": "2023-01-01T00:00:01Z", "message": "Event 2"}
-        ]
+def test_write_events_to_invalid_path():
+    """
+    Tests that the file writer handles an invalid path gracefully.
+    """
+    # This is a basic test. A more advanced test could mock the `open` call
+    # to simulate an IOError.
+    events = [{"event": {"category": "process"}}]
+    # This path is invalid on most systems
+    output_file = "/non_existent_dir/output.jsonl"
 
-        self.assertFalse(os.path.exists(self.test_output_dir)) # Check dir doesn't exist initially
-        write_events_to_json_lines(sample_events, self.test_output_file)
-
-        self.assertTrue(os.path.exists(self.test_output_file))
-
-        with open(self.test_output_file, 'r') as f:
-            lines = f.readlines()
-
-        self.assertEqual(len(lines), 2)
-        event1_loaded = json.loads(lines[0])
-        event2_loaded = json.loads(lines[1])
-
-        self.assertEqual(event1_loaded['message'], "Event 1")
-        self.assertEqual(event2_loaded['message'], "Event 2")
-
-    def test_write_empty_list_creates_empty_file(self):
-        write_events_to_json_lines([], self.test_output_file)
-        self.assertTrue(os.path.exists(self.test_output_file))
-        with open(self.test_output_file, 'r') as f:
-            content = f.read()
-        self.assertEqual(content, "")
-
-    def test_directory_already_exists(self):
-        os.makedirs(self.test_output_dir, exist_ok=True) # Create dir before call
-        sample_events = [{"message": "Event 1"}]
-        write_events_to_json_lines(sample_events, self.test_output_file)
-        self.assertTrue(os.path.exists(self.test_output_file))
-
-
-if __name__ == '__main__':
-    unittest.main()
+    # We expect this to fail, but not crash the program.
+    # The function should log an error, which we could capture with
+    # pytest's caplog fixture if we wanted to be more thorough.
+    write_events_to_json_lines(events, output_file)

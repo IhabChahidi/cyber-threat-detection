@@ -1,6 +1,20 @@
+"""
+Maps raw log data to the Elastic Common Schema (ECS).
+"""
 # log_parser/ecs_mapper.py
-from ecs_py import Base
+from .ecs_py import Base
 import datetime
+import re
+
+def sanitize_command_line(command_line):
+    """
+    Sanitizes a command line string to remove characters that could be
+    used for command injection. This is a basic sanitization.
+    """
+    if not command_line:
+        return None
+    # Remove characters like ;, |, &, $, (, ), `, etc.
+    return re.sub(r'[;&|`$()]', '', command_line)
 
 def create_ecs_event(data_dict, event_category, event_kind="event", event_provider=None): # Added event_provider
     """
@@ -12,7 +26,7 @@ def create_ecs_event(data_dict, event_category, event_kind="event", event_provid
     # Core ECS Fields: @timestamp, message, labels, tags
     # @timestamp - expecting 'timestamp' in ISO 8601 format in data_dict
     # If not provided, defaults to now.
-    ecs_event.timestamp = data_dict.get('timestamp', datetime.datetime.utcnow().isoformat() + "Z")
+    ecs_event.timestamp = data_dict.get('timestamp', datetime.datetime.now(datetime.timezone.utc).isoformat())
     ecs_event.message = data_dict.get('message', 'N/A')
 
     # Event Categorization Fields (https://www.elastic.co/guide/en/ecs/current/ecs-event.html)
@@ -65,7 +79,8 @@ def create_ecs_event(data_dict, event_category, event_kind="event", event_provid
     if 'process_name' in data_dict:
         ecs_event.add('process.name', data_dict.get('process_name'))
     if 'process_command_line' in data_dict:
-        ecs_event.add('process.command_line', data_dict.get('process_command_line'))
+        sanitized_cmd = sanitize_command_line(data_dict.get('process_command_line'))
+        ecs_event.add('process.command_line', sanitized_cmd)
     if 'process_parent_pid' in data_dict:
         try: # Ensure PPID is an integer
             ecs_event.add('process.parent.pid', int(data_dict.get('process_parent_pid')))
@@ -100,44 +115,3 @@ def create_ecs_event(data_dict, event_category, event_kind="event", event_provid
 
     return ecs_event.to_dict()
 
-if __name__ == '__main__':
-    sample_data_process = {
-        "message": "Process evil.exe started",
-        "event_action": "process_started",
-        "host_hostname": "victim-pc",
-        "user_name": "jdoe",
-        "process_pid": 1234,
-        "process_name": "evil.exe",
-        "process_command_line": "evil.exe --infect",
-        "process_parent_pid": 567,
-        "timestamp": "2023-10-27T14:00:00Z",
-        "original_log": "Oct 27 14:00:00 victim-pc procevent: ID 1, evil.exe, pid 1234, ppid 567, user jdoe, cmd evil.exe --infect",
-        "custom_field_1": "some_value",
-        "weird.field.name": "another_value" # This won't be added by the current loop to event.original
-    }
-    ecs_representation = create_ecs_event(sample_data_process,
-                                          event_category="process",
-                                          event_provider="simulated_process_monitor")
-    import json
-    print("--- Process Event ---")
-    print(json.dumps(ecs_representation, indent=2))
-
-    sample_data_network = {
-        "message": "Connection to malicious IP",
-        "event_action": "network_flow",
-        "host_hostname": "compromised_server",
-        "source_ip": "192.168.1.100",
-        "source_port": "54321",
-        "destination_ip": "1.2.3.4", # "Malicious" IP
-        "destination_port": "80",
-        "timestamp": "2023-10-27T14:05:00Z",
-        "original_log": "Oct 27 14:05:00 compromised_server firewall: Denied TCP 192.168.1.100:54321 -> 1.2.3.4:80",
-        "bytes_out": 1204,
-        "bytes_in": 300
-    }
-    ecs_representation_net = create_ecs_event(sample_data_network,
-                                              event_category="network",
-                                              event_kind="event", # could be 'alert' if it was a detection
-                                              event_provider="simulated_firewall")
-    print("\n--- Network Event ---")
-    print(json.dumps(ecs_representation_net, indent=2))

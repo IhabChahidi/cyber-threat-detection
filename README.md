@@ -2,6 +2,21 @@
 
 This project simulates the collection of log data from various sources, normalizes it into the Elastic Common Schema (ECS), and outputs a unified dataset ready for behavioral analysis.
 
+## Table of Contents
+
+- [Project Purpose](#project-purpose)
+- [Project Structure](#project-structure)
+- [Setup and Installation](#setup-and-installation)
+- [Running the Pipeline](#running-the-pipeline)
+  - [Configuration File](#configuration-file)
+  - [Command-Line Arguments](#command-line-arguments)
+- [Output Format](#output-format)
+- [Development](#development)
+  - [Running Tests](#running-tests)
+  - [Linting and Security Scanning](#linting-and-security-scanning)
+- [Deployment](#deployment)
+  - [Docker](#docker)
+
 ## Project Purpose
 
 The primary goal is to demonstrate a pipeline that can:
@@ -21,6 +36,8 @@ The project is organized into the following main directories and files:
 -   `requirements.txt`: Lists the Python dependencies for the project.
 -   `pyproject.toml`: Defines project metadata and dependencies.
 -   `config.yaml`: The default configuration file for the pipeline.
+-   `Dockerfile`: Defines the Docker image for the application.
+-   `.dockerignore`: Specifies the files to be excluded from the Docker image.
 -   `README.md`: This documentation file.
 -   `CONTRIBUTING.md`: Guidelines for contributing to the project.
 
@@ -64,7 +81,9 @@ python main.py --output_file my_output.jsonl --num_process_events 50
 
 The output is a file in JSON Lines format (`.jsonl`), where each line is a complete JSON object representing a single event normalized to the Elastic Common Schema (ECS).
 
-## Running Tests
+## Development
+
+### Running Tests
 
 Unit tests are located in the `tests/` directory and can be run using `pytest`:
 
@@ -76,4 +95,39 @@ To get a test coverage report, run:
 
 ```bash
 pytest --cov
+```
+
+### Linting and Security Scanning
+
+This project uses `flake8` for linting and `bandit` for security scanning. To run the checks, use the following commands:
+
+```bash
+flake8 .
+bandit -r .
+```
+
+## Deployment
+
+### Docker
+
+This project includes a `Dockerfile` to build a container image for the application.
+
+**Build the Docker image:**
+
+```bash
+docker build -t log-pipeline .
+```
+
+**Run the Docker container:**
+
+```bash
+docker run -v $(pwd)/output_data:/app/output_data log-pipeline
+```
+
+This will run the pipeline with the default configuration and save the output to the `output_data` directory on your host machine.
+
+You can also override the command-line arguments when running the container:
+
+```bash
+docker run -v $(pwd)/output_data:/app/output_data log-pipeline python main.py --num_process_events 100
 ```

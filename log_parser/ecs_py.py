@@ -1,6 +1,4 @@
 # Mock implementation of the ecs_py library
-import collections.abc
-
 class Base:
     def __init__(self):
         self._data = {}

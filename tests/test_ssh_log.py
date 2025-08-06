@@ -1,6 +1,7 @@
 # tests/test_ssh_log.py
 from log_collector.ssh_log import collect_ssh_logs
 
+
 def test_collect_ssh_logs():
     """
     Tests that SSH log events are generated correctly.

@@ -4,6 +4,7 @@ import os
 import stat
 from output_handler.file_writer import write_events_to_json_lines
 
+
 def test_write_events_to_json_lines(tmp_path):
     """
     Tests that events are written correctly to a JSON Lines file
@@ -29,6 +30,7 @@ def test_write_events_to_json_lines(tmp_path):
         assert len(lines) == 2
         assert json.loads(lines[0])["process"]["pid"] == 123
         assert json.loads(lines[1])["source"]["ip"] == "1.2.3.4"
+
 
 def test_write_events_to_invalid_path():
     """

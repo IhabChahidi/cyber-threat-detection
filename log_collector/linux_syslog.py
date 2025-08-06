@@ -28,14 +28,14 @@ def parse_syslog_line(line):
         try:
             ts_str = data['timestamp'] + " " + str(datetime.datetime.now().year)
             dt_obj = datetime.datetime.strptime(ts_str, '%b %d %H:%M:%S %Y')
-            data['timestamp_ecs'] = dt_obj.isoformat() + "Z" # ECS format
+            timestamp_ecs = dt_obj.isoformat() + "Z" # ECS format
         except ValueError:
-            data['timestamp_ecs'] = datetime.datetime.utcnow().isoformat() + "Z" # Fallback
+            timestamp_ecs = datetime.datetime.now(datetime.timezone.utc).isoformat() # Fallback
 
         # Fields for ECS mapping
         ecs_ready_data = {
             'message': data.get('message'),
-            'timestamp': data.get('timestamp_ecs'),
+            'timestamp': timestamp_ecs,
             'host_hostname': data.get('host_hostname'),
             'process_name': data.get('process_name'),
             'process_pid': data.get('process_pid'),
@@ -87,16 +87,3 @@ def collect_linux_syslogs(log_lines=None):
 
     return processed_events
 
-if __name__ == '__main__':
-    # Example usage:
-    events = collect_linux_syslogs()
-    import json
-    for event in events:
-        print(json.dumps(event, indent=2))
-
-    # Test with a custom line
-    custom_line = "<30>Jul 10 10:00:00 test-host myapp[100]: This is a test log message with some data."
-    custom_events = collect_linux_syslogs(log_lines=[custom_line])
-    print("\n--- Custom Log Line Test ---")
-    for event in custom_events:
-        print(json.dumps(event, indent=2))

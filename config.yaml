@@ -1,0 +1,11 @@
+# Default configuration for the log collection pipeline
+
+# Output settings
+output:
+  # The file to write the collected events to.
+  file_path: output_data/collected_events.jsonl
+
+# Simulation settings
+simulation:
+  # The number of process activity events to generate.
+  num_process_events: 10

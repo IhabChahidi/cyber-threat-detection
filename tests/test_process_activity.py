@@ -1,6 +1,7 @@
 # tests/test_process_activity.py
 from log_collector.process_activity import collect_process_activity
 
+
 def test_collect_process_activity():
     """
     Tests that process activity events are generated correctly.

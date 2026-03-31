@@ -1,11 +1,70 @@
-# Default configuration for the log collection pipeline
+# cyber-threat-detection — default configuration
+# All secret values (API keys, passwords, tokens) must be set via
+# environment variables — never in this file.
+# See config/settings.py for full documentation of every key.
 
-# Output settings
+# ── Multi-tenant (Item 24) ────────────────────────────────────────────────
+tenant:
+  id: null        # Override with CTD_TENANT_ID env var or --tenant-id
+  name: null      # Human-readable org name, injected into every event label
+
+# ── Output ────────────────────────────────────────────────────────────────
 output:
-  # The file to write the collected events to.
   file_path: output_data/collected_events.jsonl
+  rotate_max_bytes: 10485760   # 10 MB
+  rotate_backup_count: 5
+  retention_days: 90
 
-# Simulation settings
+# ── Log sources ───────────────────────────────────────────────────────────
+sources:
+  windows_event_log: false    # set to {evtx_path: /path/to/file.evtx} for offline
+  linux_syslog: true
+  ssh_log: true
+  process_activity:
+    use_live: true
+    num_events: 50
+    include_ioc_samples: true
+  network_traffic: false      # set to {pcap_path: /path/to/file.pcap} or {zeek_conn_log: ...}
+
+# ── Threat detection ──────────────────────────────────────────────────────
+detection:
+  enabled: true
+  drop_ioc_samples_from_metrics: true
+
+# ── Daemon / streaming mode (Item 3) ──────────────────────────────────────
+daemon:
+  enabled: false
+  interval_seconds: 60
+  max_cycles: null   # null = run forever
+
+# ── REST API (Item 25) ────────────────────────────────────────────────────
+api:
+  enabled: false
+  host: "0.0.0.0"
+  port: 8000
+
+# ── Elasticsearch output (Item 5) ─────────────────────────────────────────
+# URL and credentials come from env: ELASTIC_URL, ELASTIC_API_KEY
+elastic:
+  index_pattern: "cyber-threats-%Y.%m.%d"
+
+# ── Webhook / Splunk HEC output (Item 5) ──────────────────────────────────
+# URL and token come from env: WEBHOOK_URL / SPLUNK_HEC_URL, SPLUNK_HEC_TOKEN
+webhook:
+  batch_size: 100
+
+# ── Kafka output (Item 9) ─────────────────────────────────────────────────
+# Brokers come from env: KAFKA_BOOTSTRAP_SERVERS
+kafka:
+  topic: "cyber-threat-events"
+  security_protocol: "PLAINTEXT"
+
+# ── Syslog forwarding (Item 5) ────────────────────────────────────────────
+syslog:
+  host: "localhost"
+  port: 514
+  proto: "udp"
+
+# ── Simulation (legacy — kept for backward compat) ────────────────────────
 simulation:
-  # The number of process activity events to generate.
   num_process_events: 10

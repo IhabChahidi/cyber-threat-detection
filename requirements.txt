@@ -8,5 +8,28 @@ structlog==24.2.0
 # Development and Testing Dependencies
 pytest==8.2.2
 pytest-cov==5.0.0
+pytest-benchmark>=4.0.0
 bandit==1.7.9
 flake8==7.1.0
+mypy>=1.8.0
+types-pyyaml
+
+# Optional — install with: pip install 'cyber-threat-detection[api]'
+# fastapi>=0.111.0
+# uvicorn[standard]>=0.29.0
+
+# Optional — install with: pip install 'cyber-threat-detection[pydantic]'
+# pydantic>=2.0.0
+
+# Optional — install with: pip install 'cyber-threat-detection[kafka]'
+# confluent-kafka>=2.3.0
+
+# Optional — install with: pip install 'cyber-threat-detection[ml]'
+# numpy>=1.24.0
+# scipy>=1.11.0
+
+# Optional — for pcap parsing
+# scapy>=2.5.0
+
+# Optional — for SBOM generation
+# cyclonedx-bom>=4.0.0

@@ -1,0 +1,13 @@
+apiVersion: v2
+name: cyber-threat-detection
+description: Enterprise cyber threat detection and log collection pipeline
+type: application
+version: 0.2.0
+appVersion: "0.2.0"
+keywords:
+  - security
+  - siem
+  - threat-detection
+  - ecs
+maintainers:
+  - name: IhabChahidi

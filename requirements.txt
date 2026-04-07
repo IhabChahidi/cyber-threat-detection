@@ -3,7 +3,7 @@ python-evtx==0.6.1
 pyparsing==3.1.2
 psutil==5.9.8
 pyyaml==6.0.1
-structlog==24.2.0
+structlog==25.5.0
 
 # Development and Testing Dependencies
 pytest==8.2.2

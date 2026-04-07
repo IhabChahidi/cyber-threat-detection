@@ -210,6 +210,10 @@ def collect_process_activity(
             event_category="process",
             event_provider="process_activity",
         )
+        # Preserve top-level IOC marker so callers can filter without
+        # digging into event.original.*
+        if record.get("is_ioc_sample"):
+            ecs_event["is_ioc_sample"] = True
         events.append(ecs_event)
 
     return events

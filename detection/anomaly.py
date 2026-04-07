@@ -78,7 +78,8 @@ class _StreamStats:
     def zscore(self, x: float) -> float:
         sd = self.stddev
         if sd == 0:
-            return 0.0
+            # Zero variance baseline: any deviation is infinitely anomalous
+            return 0.0 if x == self._mean else float("inf")
         return abs((x - self._mean) / sd)
 
 

@@ -389,7 +389,7 @@ def build_default_rules() -> List[BaseRule]:
             rule_id="PROC-001",
             rule_name="Reverse Shell via Python",
             field_path="process.command_line",
-            pattern=r"socket\.connect\s*\(",
+            pattern=r"socket.*\.connect\s*\(",
             severity="critical",
             confidence="high",
             description=(

@@ -28,7 +28,7 @@ classifiers = [
 keywords = ["security", "siem", "threat-detection", "ecs", "log-collection"]
 dependencies = [
     "python-evtx==0.6.1",
-    "pyparsing==3.1.2",
+    "pyparsing==3.3.2",
     "psutil==5.9.8",
     "pyyaml==6.0.1",
     "structlog==24.2.0",

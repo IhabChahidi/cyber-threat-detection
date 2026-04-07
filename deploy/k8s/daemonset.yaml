@@ -1,0 +1,109 @@
+# deploy/k8s/daemonset.yaml
+# Deploys the collector as a DaemonSet so one pod runs on every node,
+# giving full host-level visibility.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: cyber-threat-detection
+  namespace: security
+  labels:
+    app: cyber-threat-detection
+    component: collector
+spec:
+  selector:
+    matchLabels:
+      app: cyber-threat-detection
+  updateStrategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+  template:
+    metadata:
+      labels:
+        app: cyber-threat-detection
+        component: collector
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: cyber-threat-detection
+      hostPID: true          # required for real process inspection
+      hostNetwork: false
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      containers:
+        - name: collector
+          image: ghcr.io/ihabchahidi/cyber-threat-detection:latest
+          imagePullPolicy: Always
+          args:
+            - "--daemon"
+          env:
+            - name: CTD_DAEMON_ENABLED
+              value: "true"
+            - name: CTD_TENANT_ID
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: ELASTIC_URL
+              valueFrom:
+                secretKeyRef:
+                  name: cyber-threat-secrets
+                  key: elastic-url
+                  optional: true
+            - name: ELASTIC_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: cyber-threat-secrets
+                  key: elastic-api-key
+                  optional: true
+            - name: WEBHOOK_URL
+              valueFrom:
+                secretKeyRef:
+                  name: cyber-threat-secrets
+                  key: webhook-url
+                  optional: true
+          ports:
+            - name: http-metrics
+              containerPort: 8000
+              protocol: TCP
+          volumeMounts:
+            - name: output-data
+              mountPath: /app/output_data
+            - name: config
+              mountPath: /app/config.yaml
+              subPath: config.yaml
+              readOnly: true
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            capabilities:
+              drop: ["ALL"]
+      volumes:
+        - name: output-data
+          emptyDir: {}
+        - name: config
+          configMap:
+            name: cyber-threat-config

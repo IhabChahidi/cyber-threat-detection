@@ -1,0 +1,17 @@
+# deploy/k8s/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: cyber-threat-detection
+  namespace: security
+  labels:
+    app: cyber-threat-detection
+spec:
+  selector:
+    app: cyber-threat-detection
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+      protocol: TCP
+  type: ClusterIP

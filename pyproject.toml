@@ -4,17 +4,28 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cyber-threat-detection"
-version = "0.1.0"
-description = "A simulated log collection and ECS normalization pipeline for security analytics."
+version = "0.2.0"
+description = "Enterprise cyber threat detection, log collection, and ECS normalization pipeline."
+readme = "README.md"
+license = { text = "MIT" }
 authors = [
   { name="IhabChahidi", email="author@example.com" },
 ]
 requires-python = ">=3.8"
 classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Information Technology",
+    "Topic :: Security",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
 ]
+keywords = ["security", "siem", "threat-detection", "ecs", "log-collection"]
 dependencies = [
     "python-evtx==0.6.1",
     "pyparsing==3.1.2",
@@ -23,13 +34,72 @@ dependencies = [
     "structlog==24.2.0",
 ]
 
+[project.urls]
+Homepage = "https://github.com/ihabchahidi/cyber-threat-detection"
+Documentation = "https://github.com/ihabchahidi/cyber-threat-detection#readme"
+Issues = "https://github.com/ihabchahidi/cyber-threat-detection/issues"
+Changelog = "https://github.com/ihabchahidi/cyber-threat-detection/blob/main/CHANGELOG.md"
+
 [project.optional-dependencies]
+api = [
+    "fastapi>=0.111.0",
+    "uvicorn[standard]>=0.29.0",
+]
+elastic = [
+    "elasticsearch>=8.0.0",
+]
+kafka = [
+    "confluent-kafka>=2.3.0",
+]
+ml = [
+    "numpy>=1.24.0",
+    "scipy>=1.11.0",
+]
+pydantic = [
+    "pydantic>=2.0.0",
+]
 dev = [
     "pytest==8.2.2",
     "pytest-cov==5.0.0",
     "bandit==1.7.9",
     "flake8==7.1.0",
+    "mypy>=1.8.0",
+    "types-pyyaml",
+    "pytest-benchmark>=4.0.0",
+]
+all = [
+    "cyber-threat-detection[api,elastic,kafka,ml,pydantic]",
 ]
 
 [project.scripts]
-cyber-threat-detection = "main:main"
+ctd = "main:main"
+ctd-keygen = "auth.api_key:_cli_create_key"
+ctd-verify = "output_handler.integrity:_cli_verify"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = [
+    "auth*",
+    "config*",
+    "detection*",
+    "log_collector*",
+    "log_parser*",
+    "metrics*",
+    "output_handler*",
+    "pipeline*",
+]
+
+[tool.mypy]
+python_version = "3.8"
+warn_return_any = true
+warn_unused_configs = true
+ignore_missing_imports = true
+strict = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--cov=. --cov-report=term-missing --cov-report=xml"
+
+[tool.bandit]
+exclude_dirs = ["tests", ".venv", "deploy"]
+skips = ["B101"]  # assert usage OK in tests

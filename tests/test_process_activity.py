@@ -7,7 +7,7 @@ def test_collect_process_activity():
     Tests that process activity events are generated correctly.
     """
     num_events = 5
-    events = collect_process_activity(num_events)
+    events = collect_process_activity(num_events, include_ioc_samples=False)
 
     assert len(events) == num_events
     for event in events:

@@ -1,0 +1,52 @@
+# Default values for cyber-threat-detection Helm chart.
+replicaCount: 1
+deploymentMode: daemonset   # daemonset | deployment
+
+image:
+  repository: ghcr.io/ihabchahidi/cyber-threat-detection
+  pullPolicy: Always
+  tag: "latest"
+
+serviceAccount:
+  create: true
+  name: "cyber-threat-detection"
+
+service:
+  type: ClusterIP
+  port: 8000
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+# Pipeline configuration (mirrors config.yaml keys)
+pipeline:
+  daemonEnabled: true
+  intervalSeconds: 60
+  detectionEnabled: true
+  apiEnabled: true
+  apiPort: 8000
+
+sources:
+  linuxSyslog: true
+  sshLog: true
+  processActivity: true
+  windowsEventLog: false
+  networkTraffic: false
+
+# Secrets — provide via --set or external Secret
+secrets:
+  elasticUrl: ""
+  elasticApiKey: ""
+  webhookUrl: ""
+
+autoscaling:
+  enabled: false
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

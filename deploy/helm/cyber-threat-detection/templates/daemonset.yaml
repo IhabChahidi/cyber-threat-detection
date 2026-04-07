@@ -1,0 +1,65 @@
+{{- if eq .Values.deploymentMode "daemonset" }}
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: {{ include "cyber-threat-detection.fullname" . }}
+  labels:
+    {{- include "cyber-threat-detection.labels" . | nindent 4 }}
+spec:
+  selector:
+    matchLabels:
+      {{- include "cyber-threat-detection.selectorLabels" . | nindent 6 }}
+  updateStrategy:
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        {{- include "cyber-threat-detection.selectorLabels" . | nindent 8 }}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "{{ .Values.pipeline.apiPort }}"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: {{ .Values.serviceAccount.name }}
+      hostPID: true
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: collector
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args: ["--daemon"]
+          env:
+            - name: CTD_DAEMON_ENABLED
+              value: "{{ .Values.pipeline.daemonEnabled }}"
+            - name: CTD_API_ENABLED
+              value: "{{ .Values.pipeline.apiEnabled }}"
+            - name: ELASTIC_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "cyber-threat-detection.fullname" . }}-secrets
+                  key: elastic-url
+                  optional: true
+            - name: ELASTIC_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "cyber-threat-detection.fullname" . }}-secrets
+                  key: elastic-api-key
+                  optional: true
+          ports:
+            - name: http
+              containerPort: {{ .Values.pipeline.apiPort }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.pipeline.apiPort }}
+            initialDelaySeconds: 15
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.pipeline.apiPort }}
+            initialDelaySeconds: 5
+            periodSeconds: 10
+{{- end }}

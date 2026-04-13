@@ -59,13 +59,13 @@ pydantic = [
     "pydantic>=2.0.0",
 ]
 dev = [
-    "pytest==8.2.2",
-    "pytest-cov==5.0.0",
-    "bandit==1.7.9",
-    "flake8==7.1.0",
-    "mypy>=1.8.0",
+    "pytest==8.4.2",
+    "pytest-cov==7.1.0",
+    "bandit==1.8.6",
+    "flake8==7.3.0",
+    "mypy>=1.19.1",
     "types-pyyaml",
-    "pytest-benchmark>=4.0.0",
+    "pytest-benchmark>=5.2.3",
 ]
 all = [
     "cyber-threat-detection[api,elastic,kafka,ml,pydantic]",
